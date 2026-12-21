@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Admin - SDN Ranuklindungan I</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-slate-100 min-h-screen font-sans text-slate-800">
+
+  <div id="loginSection" class="flex items-center justify-center min-h-screen px-4">
+    <div class="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-md border-t-8 border-blue-600 fade-in">
+      <div class="text-center mb-6">
+        <span class="text-4xl">🔐</span>
+        <h2 class="text-2xl font-black text-slate-800 mt-2">Masuk Admin</h2>
+        <p class="text-sm text-slate-500">SDN Ranuklindungan I Kelas 4</p>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-bold text-slate-600 mb-1">Username:</label>
+          <input type="text" id="username" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl font-semibold focus:outline-none focus:border-blue-500" placeholder="Masukkan username">
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-600 mb-1">Sandi / Password:</label>
+          <input type="password" id="password" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl font-semibold focus:outline-none focus:border-blue-500" placeholder="••••••••">
+        </div>
+        <button id="btnLogin" class="w-full py-3.5 bg-blue-600 text-white font-bold text-lg rounded-xl shadow-lg hover:bg-blue-700 active:scale-95 transition-all cursor-pointer">
+          Masuk Sistem
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dashboardSection" class="hidden fade-in">
+    <header class="bg-white shadow-md sticky top-0 z-50">
+      <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-full border-2 border-blue-500 bg-slate-200 overflow-hidden flex items-center justify-center">
+            <img id="adminAvatar" src="https://via.placeholder.com/150" alt="Avatar" class="w-full h-full object-cover hidden">
+            <span id="avatarPlaceholder" class="text-xl font-bold text-slate-500">👨‍🏫</span>
+          </div>
+          <div>
+            <h1 id="adminName" class="text-lg font-black text-slate-800">Pak Sugeng Hidayat</h1>
+            <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Administrator Utama</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="bg-blue-50 border border-blue-200 px-4 py-2 rounded-xl text-sm font-bold text-blue-700">
+            🗓️ Tahun Aktif: <span id="lblTahunAktif">2025/2026</span>
+          </div>
+          <button id="btnLogout" class="px-4 py-2 bg-rose-100 text-rose-600 font-bold rounded-xl hover:bg-rose-200 transition-all text-sm cursor-pointer">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+      
+      <div class="space-y-6">
+        
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h3 class="text-base font-bold text-slate-700 mb-3 flex items-center gap-2">⚙️ Atur Tahun Ajaran</h3>
+          <div class="flex gap-2">
+            <select id="selectTahun" class="w-full px-3 py-2 border rounded-xl font-semibold bg-slate-50 focus:outline-none focus:border-blue-500">
+              <option value="2025/2026">2025/2026</option>
+              <option value="2026/2027">2026/2027</option>
+            </select>
+            <button id="btnAktifkanTahun" class="px-4 py-2 bg-teal-600 text-white font-bold rounded-xl hover:bg-teal-700 transition-all text-sm whitespace-nowrap cursor-pointer">
+              Aktifkan
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h3 class="text-base font-bold text-slate-700 mb-2 flex items-center gap-2">📥 Unggah Murid Masal</h3>
+          <p class="text-xs text-slate-400 mb-4">Pilih file Excel (.xlsx) dengan header kolom wajib: <b>no-absen</b>, <b>nama-murid</b>, dan <b>alamat</b>.</p>
+          <div class="space-y-3">
+            <input type="file" id="excelFile" accept=".xlsx" class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
+            <button id="btnUploadExcel" disabled class="w-full py-2.5 bg-slate-200 text-slate-400 font-bold rounded-xl cursor-not-allowed transition-all text-sm uppercase tracking-wider">
+              Proses & Kirim Data
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-amber-500">
+          <h3 class="text-base font-bold text-slate-700 mb-1 flex items-center gap-2">📝 Isi Absen Siswa</h3>
+          <p class="text-xs text-slate-400 mb-4">Catat siswa yang Sakit, Izin, atau Alfa pada tanggal yang dipilih.</p>
+
+          <form id="formAbsenAdmin" class="space-y-3">
+            <div>
+              <label for="absenNamaMurid" class="block text-xs font-bold text-slate-600 mb-1">Nama Murid</label>
+              <select id="absenNamaMurid" required class="w-full px-3 py-2.5 border border-slate-200 rounded-xl font-semibold bg-slate-50 focus:outline-none focus:border-amber-500">
+                <option value="">Memuat daftar murid...</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="absenTanggal" class="block text-xs font-bold text-slate-600 mb-1">Tanggal</label>
+              <input type="date" id="absenTanggal" required class="w-full px-3 py-2.5 border border-slate-200 rounded-xl font-semibold bg-slate-50 focus:outline-none focus:border-amber-500">
+            </div>
+
+            <div>
+              <label for="absenJenis" class="block text-xs font-bold text-slate-600 mb-1">Jenis Absen</label>
+              <select id="absenJenis" required class="w-full px-3 py-2.5 border border-slate-200 rounded-xl font-semibold bg-slate-50 focus:outline-none focus:border-amber-500">
+                <option value="">Pilih jenis absen</option>
+                <option value="Sakit">Sakit</option>
+                <option value="Izin">Izin</option>
+                <option value="Alfa">Alfa</option>
+              </select>
+            </div>
+
+            <button type="submit" id="btnSimpanAbsen" class="w-full py-2.5 bg-amber-500 text-white font-bold rounded-xl hover:bg-amber-600 active:scale-95 transition-all text-sm uppercase tracking-wider cursor-pointer disabled:bg-slate-300 disabled:cursor-not-allowed">
+              Simpan Absensi
+            </button>
+            <p id="pesanAbsenAdmin" class="hidden text-sm font-semibold rounded-xl px-3 py-2" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-purple-500">
+          <h3 class="text-base font-bold text-slate-700 mb-1 flex items-center gap-2">📊 Rekap Absensi Murid</h3>
+          <p class="text-xs text-slate-400 mb-4">Lihat, pantau, dan unduh laporan total ketidakhadiran (Sakit & Izin) siswa Kelas 4.</p>
+          <div class="grid grid-cols-2 gap-3">
+            <button id="btnRekapBulanan" class="py-3 bg-purple-50 border border-purple-200 text-purple-600 font-bold text-sm rounded-xl hover:bg-purple-600 hover:text-white transition-all shadow-sm flex items-center justify-center gap-1 cursor-pointer">
+              📅 Bulanan
+            </button>
+            <button id="btnRekapTahunan" class="py-3 bg-indigo-50 border border-indigo-200 text-indigo-600 font-bold text-sm rounded-xl hover:bg-indigo-600 hover:text-white transition-all shadow-sm flex items-center justify-center gap-1 cursor-pointer">
+              📆 Tahunan
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="lg:col-span-2">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+            <h3 class="text-lg font-bold text-slate-800">📋 Database Murid Kelas 4</h3>
+            <button id="btnRefresh" class="px-3 py-1.5 bg-white border text-xs font-bold rounded-lg hover:bg-slate-50 transition-all cursor-pointer">🔄 Segarkan Tabel</button>
+          </div>
+          
+          <div class="overflow-x-auto max-h-[500px]">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 uppercase text-xs font-bold tracking-wider sticky top-0 z-10">
+                  <th class="py-3 px-4 text-center w-20 bg-slate-100">No Absen</th>
+                  <th class="py-3 px-4 bg-slate-100">Nama Lengkap Murid</th>
+                  <th class="py-3 px-4 bg-slate-100">Alamat Rumah</th>
+                  <th class="py-3 px-4 text-center w-24 bg-slate-100">Foto</th>
+                </tr>
+              </thead>
+              <tbody id="tabelMuridBody" class="divide-y divide-slate-100 text-sm font-medium">
+                <tr>
+                  <td colspan="4" class="py-8 text-center text-slate-400">Silakan masukkan login atau klik segarkan data...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <div id="modalRekap" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white w-full max-w-5xl max-h-[85vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 id="modalTitle" class="font-black text-xl text-slate-800">📋 Ringkasan Rekap Absensi</h3>
+          <p id="modalSubtitle" class="text-xs text-slate-400 mt-0.5">Tahun Ajaran Aktif</p>
+        </div>
+        <button id="btnTutupModal" class="w-8 h-8 text-slate-400 hover:text-slate-600 font-bold text-xl rounded-full hover:bg-slate-200 transition-all cursor-pointer flex items-center justify-center">&times;</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1 bg-slate-50/30 space-y-4">
+        <div id="areaRekapTahunan" class="hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex flex-col sm:flex-row gap-3 sm:items-end">
+            <div class="w-full sm:flex-1">
+              <label for="semesterRekap" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Pilih Semester</label>
+              <select id="semesterRekap" class="w-full px-4 py-2.5 border-2 border-slate-200 rounded-xl font-semibold bg-slate-50 focus:outline-none focus:border-blue-500">
+                <option value="1">Semester 1 (Juli–Desember)</option>
+                <option value="2">Semester 2 (Januari–Juni)</option>
+              </select>
+            </div>
+            <button id="btnLihatRekapSemester" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-md transition-all active:scale-95 cursor-pointer disabled:bg-slate-300">
+              👁️ Lihat Rekap
+            </button>
+            <button id="btnBuatRekapSemester" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-md transition-all active:scale-95 cursor-pointer disabled:bg-slate-300">
+              📊 Buat Rekap
+            </button>
+          </div>
+          <p id="pesanRekapTahunan" class="hidden mt-3 text-sm font-semibold rounded-xl px-3 py-2" role="status" aria-live="polite"></p>
+        </div>
+
+        <div id="areaBuatRekap" class="hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex flex-col lg:flex-row gap-3 lg:items-end">
+            <div class="w-full lg:flex-1">
+              <label for="bulanRekap" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Pilih Bulan</label>
+              <select id="bulanRekap" class="w-full px-4 py-2.5 border-2 border-slate-200 rounded-xl font-semibold bg-slate-50 focus:outline-none focus:border-blue-500">
+                <option value="0">Januari</option>
+                <option value="1">Februari</option>
+                <option value="2">Maret</option>
+                <option value="3">April</option>
+                <option value="4">Mei</option>
+                <option value="5">Juni</option>
+                <option value="6">Juli</option>
+                <option value="7">Agustus</option>
+                <option value="8">September</option>
+                <option value="9">Oktober</option>
+                <option value="10">November</option>
+                <option value="11">Desember</option>
+              </select>
+            </div>
+            <button id="btnLihatRekap" class="w-full lg:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-md transition-all active:scale-95 cursor-pointer disabled:bg-slate-300 disabled:cursor-not-allowed">
+              👁️ Lihat Laporan
+            </button>
+            <button id="btnBuatRekap" class="w-full lg:w-auto bg-amber-500 hover:bg-amber-600 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-md transition-all active:scale-95 cursor-pointer disabled:bg-slate-300 disabled:cursor-not-allowed">
+              📄 Buat Rekap
+            </button>
+          </div>
+          <p id="pesanBuatRekap" class="hidden mt-3 text-sm font-semibold rounded-xl px-3 py-2" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-2xl bg-white shadow-sm">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead id="modalTableHead" class="bg-slate-800 text-white font-bold uppercase text-xs sticky top-0 z-10">
+              </thead>
+            <tbody id="modalTableBody" class="divide-y divide-slate-100 font-medium text-slate-600">
+              </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-slate-100 bg-slate-50">
+        <div class="flex flex-col sm:flex-row gap-3 justify-between items-center">
+          <p class="text-xs text-slate-400 italic text-center sm:text-left">*Data dihitung bersumber langsung dari rekam data lembar log repositori.</p>
+          <button id="btnUnduhCSV" disabled class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-md flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none disabled:cursor-not-allowed">
+            📥 Unduh Laporan (.CSV)
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    (function () {
+      const form = document.getElementById('formAbsenAdmin');
+      const selectMurid = document.getElementById('absenNamaMurid');
+      const inputTanggal = document.getElementById('absenTanggal');
+      const selectJenis = document.getElementById('absenJenis');
+      const btnSimpan = document.getElementById('btnSimpanAbsen');
+      const pesan = document.getElementById('pesanAbsenAdmin');
+      const labelTahun = document.getElementById('lblTahunAktif');
+      const selectTahun = document.getElementById('selectTahun');
+      const areaBuatRekap = document.getElementById('areaBuatRekap');
+      const areaRekapTahunan = document.getElementById('areaRekapTahunan');
+      const semesterRekap = document.getElementById('semesterRekap');
+      const btnLihatRekapSemester = document.getElementById('btnLihatRekapSemester');
+      const btnBuatRekapSemester = document.getElementById('btnBuatRekapSemester');
+      const pesanRekapTahunan = document.getElementById('pesanRekapTahunan');
+      const bulanRekap = document.getElementById('bulanRekap');
+      const btnLihatRekap = document.getElementById('btnLihatRekap');
+      const btnBuatRekap = document.getElementById('btnBuatRekap');
+      const pesanBuatRekap = document.getElementById('pesanBuatRekap');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalSubtitle = document.getElementById('modalSubtitle');
+      const modalTableHead = document.getElementById('modalTableHead');
+      const modalTableBody = document.getElementById('modalTableBody');
+      const btnUnduhCSV = document.getElementById('btnUnduhCSV');
+      let laporanBulananAktif = null;
+
+      function getApiUrl() {
+        if (typeof API_URL !== 'undefined' && API_URL) return API_URL;
+        if (typeof GAS_API_URL !== 'undefined' && GAS_API_URL) return GAS_API_URL;
+        if (typeof SCRIPT_URL !== 'undefined' && SCRIPT_URL) return SCRIPT_URL;
+        if (typeof WEB_APP_URL !== 'undefined' && WEB_APP_URL) return WEB_APP_URL;
+        return 'https://script.google.com/macros/s/AKfycbyYYcK4JgzB7fhwqxyW2a1FkMdhE8726iqCeHsxxSJcWyulN5E8gZo59YQGuut-jX6gIA/exec';
+      }
+
+      function tahunAktif() {
+        return (labelTahun.textContent || selectTahun.value || '').trim();
+      }
+
+      function tampilkanPesan(teks, berhasil) {
+        pesan.textContent = teks;
+        pesan.className = 'text-sm font-semibold rounded-xl px-3 py-2 ' +
+          (berhasil ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700');
+      }
+
+      function tampilkanPesanRekap(teks, berhasil, url) {
+        pesanBuatRekap.textContent = '';
+        pesanBuatRekap.className = 'mt-2 text-sm font-semibold rounded-xl px-3 py-2 ' +
+          (berhasil ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700');
+        pesanBuatRekap.appendChild(document.createTextNode(teks));
+
+        if (berhasil && url) {
+          const tautan = document.createElement('a');
+          tautan.href = url;
+          tautan.target = '_blank';
+          tautan.rel = 'noopener noreferrer';
+          tautan.className = 'ml-2 underline font-black';
+          tautan.textContent = 'Buka sheet';
+          pesanBuatRekap.appendChild(tautan);
+        }
+      }
+
+      function tanggalHariIni() {
+        const sekarang = new Date();
+        const lokal = new Date(sekarang.getTime() - sekarang.getTimezoneOffset() * 60000);
+        inputTanggal.value = lokal.toISOString().slice(0, 10);
+      }
+
+      function sembunyikanKontrolBulananLama() {
+        const modal = document.getElementById('modalRekap');
+        const semuaSelect = modal.querySelectorAll('select');
+
+        semuaSelect.forEach(function (select) {
+          if (select === bulanRekap) return;
+
+          const daftarPilihan = Array.from(select.options).map(function (option) {
+            return option.textContent.trim().toLowerCase();
+          });
+          const berisiNamaBulan = daftarPilihan.includes('januari') && daftarPilihan.includes('desember');
+          if (!berisiNamaBulan) return;
+
+          let elemen = select.parentElement;
+          while (elemen && elemen !== modal) {
+            const teks = (elemen.textContent || '').toLowerCase();
+            if (teks.includes('pilih bulan berjalan') && teks.includes('lihat laporan')) {
+              elemen.classList.add('hidden');
+              break;
+            }
+            elemen = elemen.parentElement;
+          }
+        });
+      }
+
+      async function muatMuridAbsen() {
+        const apiUrl = getApiUrl();
+        const tahun = tahunAktif();
+        selectMurid.innerHTML = '<option value="">Memuat daftar murid...</option>';
+
+        if (!apiUrl) {
+          selectMurid.innerHTML = '<option value="">URL API belum ditemukan di config.js</option>';
+          return;
+        }
+
+        if (!tahun) {
+          selectMurid.innerHTML = '<option value="">Tahun ajaran belum dipilih</option>';
+          return;
+        }
+
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'getAllStudents', tahun_ajaran: tahun })
+          });
+          const result = await response.json();
+
+          if (result.status !== 'success') {
+            throw new Error(result.message || 'Daftar murid gagal dimuat.');
+          }
+
+          selectMurid.innerHTML = '<option value="">Pilih nama murid</option>';
+          result.students.forEach(function (murid) {
+            const option = document.createElement('option');
+            option.value = String(murid.no_absen);
+            option.textContent = murid.no_absen + '. ' + murid.nama;
+            option.dataset.nama = murid.nama;
+            selectMurid.appendChild(option);
+          });
+
+          if (!result.students.length) {
+            selectMurid.innerHTML = '<option value="">Belum ada murid pada tahun ajaran ini</option>';
+          }
+        } catch (error) {
+          selectMurid.innerHTML = '<option value="">Gagal memuat daftar murid</option>';
+          tampilkanPesan(error.message || 'Gagal memuat daftar murid.', false);
+        }
+      }
+
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const optionTerpilih = selectMurid.options[selectMurid.selectedIndex];
+
+        if (!selectMurid.value || !inputTanggal.value || !selectJenis.value) {
+          tampilkanPesan('Lengkapi nama murid, tanggal, dan jenis absen.', false);
+          return;
+        }
+
+        const apiUrl = getApiUrl();
+        if (!apiUrl) {
+          tampilkanPesan('URL API belum ditemukan. Periksa js/config.js.', false);
+          return;
+        }
+
+        btnSimpan.disabled = true;
+        btnSimpan.textContent = 'Menyimpan...';
+
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'adminSubmitAbsence',
+              tahun_ajaran: tahunAktif(),
+              no_absen: selectMurid.value,
+              nama_murid: optionTerpilih.dataset.nama || optionTerpilih.textContent,
+              tanggal: inputTanggal.value,
+              status: selectJenis.value
+            })
+          });
+          const result = await response.json();
+
+          if (result.status !== 'success') {
+            throw new Error(result.message || 'Absensi gagal disimpan.');
+          }
+
+          tampilkanPesan(result.message || 'Absensi berhasil disimpan.', true);
+          selectMurid.value = '';
+          selectJenis.value = '';
+        } catch (error) {
+          tampilkanPesan(error.message || 'Terjadi kesalahan saat menyimpan absensi.', false);
+        } finally {
+          btnSimpan.disabled = false;
+          btnSimpan.textContent = 'Simpan Absensi';
+        }
+      });
+
+      document.getElementById('btnRekapBulanan').addEventListener('click', function () {
+        areaRekapTahunan.classList.add('hidden');
+        areaBuatRekap.classList.remove('hidden');
+        bulanRekap.value = String(new Date().getMonth());
+        laporanBulananAktif = null;
+        btnUnduhCSV.disabled = true;
+        btnUnduhCSV.textContent = '📥 Unduh Laporan (.XLSX)';
+        pesanBuatRekap.className = 'hidden mt-2 text-sm font-semibold rounded-xl px-3 py-2';
+        window.setTimeout(sembunyikanKontrolBulananLama, 0);
+        window.setTimeout(sembunyikanKontrolBulananLama, 150);
+      });
+
+      document.getElementById('btnRekapTahunan').addEventListener('click', function () {
+        areaBuatRekap.classList.add('hidden');
+        areaRekapTahunan.classList.remove('hidden');
+        laporanBulananAktif = null;
+        btnUnduhCSV.disabled = true;
+        btnUnduhCSV.textContent = '📥 Unduh Laporan (.CSV)';
+        pesanRekapTahunan.className = 'hidden mt-3 text-sm font-semibold rounded-xl px-3 py-2';
+        modalTitle.textContent = '📊 Rekap Absensi Murid Tahunan';
+        modalSubtitle.textContent = 'Pilih semester untuk melihat atau membuat rekap.';
+        modalTableHead.innerHTML = '';
+        modalTableBody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">Pilih semester, kemudian klik Lihat Rekap.</td></tr>';
+      });
+
+      document.getElementById('btnTutupModal').addEventListener('click', function () {
+        areaBuatRekap.classList.add('hidden');
+        areaRekapTahunan.classList.add('hidden');
+      });
+
+      function tampilkanIsiSheetRekap(result) {
+        const rows = Array.isArray(result.rows) ? result.rows : [];
+        const headerTanggal = rows[1] || [];
+
+        modalTitle.textContent = '📋 Rekap Absensi ' + result.sheet_name;
+        modalSubtitle.textContent = 'Data ditampilkan dari sheet ' + result.sheet_name;
+        modalTableHead.innerHTML = '';
+        modalTableBody.innerHTML = '';
+
+        const barisJudul = document.createElement('tr');
+        const judulUtama = [
+          { teks: 'NO', rowspan: 2 },
+          { teks: 'NAMA MURID', rowspan: 2 },
+          { teks: result.sheet_title || result.sheet_name, colspan: 31 },
+          { teks: 'JUMLAH', colspan: 2 }
+        ];
+
+        judulUtama.forEach(function (item) {
+          const th = document.createElement('th');
+          th.textContent = item.teks;
+          th.className = 'py-3 px-2 text-center border border-slate-600 whitespace-nowrap';
+          if (item.rowspan) th.rowSpan = item.rowspan;
+          if (item.colspan) th.colSpan = item.colspan;
+          barisJudul.appendChild(th);
+        });
+        modalTableHead.appendChild(barisJudul);
+
+        const barisTanggal = document.createElement('tr');
+        for (let kolom = 2; kolom <= 34; kolom++) {
+          const th = document.createElement('th');
+          th.textContent = headerTanggal[kolom] === undefined ? '' : headerTanggal[kolom];
+          th.className = 'py-2 px-2 text-center border border-slate-600 min-w-[38px]';
+          barisTanggal.appendChild(th);
+        }
+        modalTableHead.appendChild(barisTanggal);
+
+        rows.slice(2).forEach(function (row) {
+          if (!row[0] && !row[1]) return;
+          const tr = document.createElement('tr');
+          for (let kolom = 0; kolom <= 34; kolom++) {
+            const td = document.createElement('td');
+            td.textContent = row[kolom] === undefined ? '' : row[kolom];
+            td.className = kolom === 1
+              ? 'py-2 px-3 border border-slate-200 whitespace-nowrap font-semibold'
+              : 'py-2 px-2 border border-slate-200 text-center';
+            tr.appendChild(td);
+          }
+          modalTableBody.appendChild(tr);
+        });
+
+        if (!modalTableBody.children.length) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 35;
+          td.className = 'py-8 text-center text-slate-400';
+          td.textContent = 'Sheet rekap belum berisi data murid.';
+          tr.appendChild(td);
+          modalTableBody.appendChild(tr);
+        }
+      }
+
+      function unduhLaporanBulanan() {
+        if (!laporanBulananAktif || !Array.isArray(laporanBulananAktif.rows)) {
+          tampilkanPesanRekap('Pilih bulan lalu klik Lihat Laporan sebelum mengunduh.', false);
+          return;
+        }
+
+        const rows = laporanBulananAktif.rows
+          .map(function (row) { return row.slice(0, 35); })
+          .filter(function (row, index) {
+            return index < 2 || row.some(function (nilai) { return String(nilai || '').trim() !== ''; });
+          });
+
+        const worksheet = XLSX.utils.aoa_to_sheet(rows);
+        worksheet['!merges'] = [
+          XLSX.utils.decode_range('A1:A2'),
+          XLSX.utils.decode_range('B1:B2'),
+          XLSX.utils.decode_range('C1:AG1'),
+          XLSX.utils.decode_range('AH1:AI1')
+        ];
+        worksheet['!cols'] = [
+          { wch: 7 },
+          { wch: 32 }
+        ].concat(Array.from({ length: 31 }, function () { return { wch: 4 }; }))
+          .concat([{ wch: 8 }, { wch: 8 }]);
+
+        const workbook = XLSX.utils.book_new();
+        const namaSheet = String(laporanBulananAktif.sheet_name || 'Rekap Bulanan').slice(0, 31);
+        XLSX.utils.book_append_sheet(workbook, worksheet, namaSheet);
+
+        const namaFile = ('Rekap Absensi ' + laporanBulananAktif.sheet_name + '.xlsx')
+          .replace(/[\\/:*?"<>|]+/g, '-')
+          .replace(/\s+/g, '_');
+        XLSX.writeFile(workbook, namaFile, { compression: true });
+        tampilkanPesanRekap('Laporan ' + laporanBulananAktif.sheet_name + ' berhasil diunduh dalam format XLSX.', true);
+      }
+
+      btnLihatRekap.addEventListener('click', async function () {
+        const apiUrl = getApiUrl();
+        if (!apiUrl) {
+          tampilkanPesanRekap('URL API belum ditemukan. Periksa js/config.js.', false);
+          return;
+        }
+
+        btnLihatRekap.disabled = true;
+        laporanBulananAktif = null;
+        btnUnduhCSV.disabled = true;
+        btnLihatRekap.textContent = 'Memuat...';
+        modalTableHead.innerHTML = '';
+        modalTableBody.innerHTML = '<tr><td colspan="35" class="py-8 text-center text-slate-400">Memuat sheet rekap...</td></tr>';
+
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'getMonthlyRecapSheet',
+              tahun_ajaran: tahunAktif(),
+              bulan: Number(bulanRekap.value)
+            })
+          });
+          const result = await response.json();
+
+          if (result.status !== 'success') {
+            throw new Error(result.message || 'Sheet rekap gagal dibuka.');
+          }
+
+          tampilkanIsiSheetRekap(result);
+          laporanBulananAktif = result;
+          btnUnduhCSV.disabled = false;
+          tampilkanPesanRekap('Laporan dari sheet ' + result.sheet_name + ' berhasil ditampilkan.', true, result.sheet_url || '');
+        } catch (error) {
+          modalTableBody.innerHTML = '<tr><td colspan="35" class="py-8 text-center text-rose-500">Sheet rekap tidak dapat ditampilkan.</td></tr>';
+          tampilkanPesanRekap(error.message || 'Terjadi kesalahan saat membuka sheet rekap.', false);
+        } finally {
+          btnLihatRekap.disabled = false;
+          btnLihatRekap.textContent = '👁️ Lihat Laporan';
+        }
+      });
+
+      bulanRekap.addEventListener('change', function () {
+        laporanBulananAktif = null;
+        btnUnduhCSV.disabled = true;
+        pesanBuatRekap.className = 'hidden mt-3 text-sm font-semibold rounded-xl px-3 py-2';
+      });
+
+      btnUnduhCSV.addEventListener('click', function (event) {
+        if (areaBuatRekap.classList.contains('hidden')) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        unduhLaporanBulanan();
+      }, true);
+
+      btnBuatRekap.addEventListener('click', async function () {
+        const apiUrl = getApiUrl();
+        if (!apiUrl) {
+          tampilkanPesanRekap('URL API belum ditemukan. Periksa js/config.js.', false);
+          return;
+        }
+
+        btnBuatRekap.disabled = true;
+        btnBuatRekap.textContent = 'Membuat Rekap...';
+
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'createMonthlyRecap',
+              tahun_ajaran: tahunAktif(),
+              bulan: Number(bulanRekap.value)
+            })
+          });
+          const result = await response.json();
+
+          if (result.status !== 'success') {
+            throw new Error(result.message || 'Rekap bulanan gagal dibuat.');
+          }
+
+          tampilkanPesanRekap(result.message || 'Rekap bulanan berhasil dibuat.', true, result.sheet_url || '');
+        } catch (error) {
+          tampilkanPesanRekap(error.message || 'Terjadi kesalahan saat membuat rekap bulanan.', false);
+        } finally {
+          btnBuatRekap.disabled = false;
+          btnBuatRekap.textContent = '📄 Buat Rekap';
+        }
+      });
+
+
+      function tampilkanPesanTahunan(teks, berhasil) {
+        pesanRekapTahunan.textContent = teks;
+        pesanRekapTahunan.className = 'mt-3 text-sm font-semibold rounded-xl px-3 py-2 ' +
+          (berhasil ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700');
+      }
+
+      function tampilkanIsiRekapSemester(result) {
+        const rows = Array.isArray(result.rows) ? result.rows : [];
+        modalTitle.textContent = '📊 Rekap Absensi ' + result.sheet_name;
+        modalSubtitle.textContent = 'Tahun Ajaran ' + tahunAktif() + ' · ' + result.periode;
+        modalTableHead.innerHTML = '';
+        modalTableBody.innerHTML = '';
+
+        const header = document.createElement('tr');
+        ['NO', 'NAMA MURID', 'SAKIT (S)', 'IZIN (I)', 'ALFA (A)'].forEach(function (label) {
+          const th = document.createElement('th');
+          th.textContent = label;
+          th.className = 'py-3 px-4 text-center border border-slate-600 whitespace-nowrap';
+          header.appendChild(th);
+        });
+        modalTableHead.appendChild(header);
+
+        rows.forEach(function (row) {
+          if (!row || (!row[0] && !row[1])) return;
+          const tr = document.createElement('tr');
+          for (let i = 0; i < 5; i++) {
+            const td = document.createElement('td');
+            td.textContent = row[i] === undefined || row[i] === null ? '' : row[i];
+            td.className = i === 1
+              ? 'py-2 px-3 border border-slate-200 whitespace-nowrap font-semibold'
+              : 'py-2 px-3 border border-slate-200 text-center';
+            tr.appendChild(td);
+          }
+          modalTableBody.appendChild(tr);
+        });
+
+        if (!modalTableBody.children.length) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 5;
+          td.className = 'py-8 text-center text-slate-400';
+          td.textContent = 'Sheet rekap semester belum berisi data murid.';
+          tr.appendChild(td);
+          modalTableBody.appendChild(tr);
+        }
+      }
+
+      async function jalankanRekapSemester(action, tombol, teksTombol) {
+        const apiUrl = getApiUrl();
+        if (!apiUrl) {
+          tampilkanPesanTahunan('URL API belum ditemukan. Periksa js/config.js.', false);
+          return;
+        }
+
+        tombol.disabled = true;
+        tombol.textContent = action === 'createSemesterRecap' ? 'Membuat Rekap...' : 'Memuat...';
+        modalTableHead.innerHTML = '';
+        modalTableBody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">Memproses rekap semester...</td></tr>';
+
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: action,
+              tahun_ajaran: tahunAktif(),
+              semester: Number(semesterRekap.value)
+            })
+          });
+          const result = await response.json();
+          if (result.status !== 'success') throw new Error(result.message || 'Proses rekap semester gagal.');
+
+          tampilkanIsiRekapSemester(result);
+          tampilkanPesanTahunan(result.message || ('Rekap ' + result.sheet_name + ' berhasil ditampilkan.'), true);
+        } catch (error) {
+          modalTableBody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-rose-500">' +
+            (error.message || 'Terjadi kesalahan saat memproses rekap semester.') + '</td></tr>';
+          tampilkanPesanTahunan(error.message || 'Terjadi kesalahan saat memproses rekap semester.', false);
+        } finally {
+          tombol.disabled = false;
+          tombol.textContent = teksTombol;
+        }
+      }
+
+      btnLihatRekapSemester.addEventListener('click', function () {
+        jalankanRekapSemester('getSemesterRecap', btnLihatRekapSemester, '👁️ Lihat Rekap');
+      });
+
+      btnBuatRekapSemester.addEventListener('click', function () {
+        jalankanRekapSemester('createSemesterRecap', btnBuatRekapSemester, '📊 Buat Rekap');
+      });
+
+      semesterRekap.addEventListener('change', function () {
+        pesanRekapTahunan.className = 'hidden mt-3 text-sm font-semibold rounded-xl px-3 py-2';
+        modalTableHead.innerHTML = '';
+        modalTableBody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">Klik Lihat Rekap untuk menampilkan data semester.</td></tr>';
+      });
+
+      selectTahun.addEventListener('change', muatMuridAbsen);
+      document.getElementById('btnRefresh').addEventListener('click', muatMuridAbsen);
+      document.getElementById('btnLogin').addEventListener('click', function () {
+        window.setTimeout(muatMuridAbsen, 800);
+      });
+      document.getElementById('btnAktifkanTahun').addEventListener('click', function () {
+        window.setTimeout(muatMuridAbsen, 800);
+      });
+
+      new MutationObserver(muatMuridAbsen).observe(labelTahun, {
+        childList: true,
+        characterData: true,
+        subtree: true
+      });
+
+      tanggalHariIni();
+    })();
+  </script>
+</body>
+</html>
